@@ -1,0 +1,128 @@
+.actionstrip{margin:17px 0;display:flex;align-items:center;gap:10px}
+.offerlink{color:var(--blue);padding:0 9px}
+#savingsTip{margin-left:auto;color:var(--muted);font-size:.88rem}
+#savingsTip b{color:var(--ink);margin-left:5px}
+.workspace{margin-top:0}
+#status{margin:0 0 15px}
+#dials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dial{position:relative;min-width:0}
+.dialname{text-align:center;font-size:.86rem;letter-spacing:-.25px;font-weight:600;color:#354662}
+.dialcontrol{margin:8px auto 0;width:100%;max-width:155px;border-radius:8px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.dialcontrol:active{cursor:grabbing}
+.dialcontrol canvas{display:block;width:100%;height:auto}
+.dial .numberbox{justify-content:center;gap:2px;padding:0 6px;min-height:38px;margin-top:0}
+.dial input{text-align:center;font-weight:600;letter-spacing:-.4px;height:37px}
+.dial .numberbox span{font-size:.84rem}
+.bump{display:flex;gap:5px;margin-top:5px}
+.bump button{border-radius:6px;flex:1;background:#f2f5fa;color:var(--dial);min-height:33px;font-size:1.22rem;line-height:1}
+.bump button:hover{background:#e8eef8}
+.dialmeta{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;grid-column:1/-1;font-size:.78rem;color:var(--muted);margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+#mfhelp{color:#6246b0}
+#terms .actions button{width:100%}
+#termcompare{margin:4px auto 0;display:flex}
+.ratebox{display:flex;align-items:center;gap:5px;position:relative}
+#helpRate{width:30px;color:var(--blue);margin-left:-5px}
+#rateTip{position:absolute;bottom:calc(100% + 9px);left:-8px;width:min(352px,calc(100vw - 85px));background:#112441;color:#fff;border-radius:12px;padding:16px;box-shadow:0 8px 25px #0f21374a;line-height:1.5;font-size:.87rem;z-index:4}
+#rateTip b{color:#fff;font-size:.95rem;margin:0}
+#rateTip p{margin-top:9px}#rateExample{color:#91e7d3}
+#rateTip:after{content:'';position:absolute;bottom:-6px;left:112px;transform:rotate(45deg);width:14px;height:14px;background:#112441}
+.insightPair,.optSummary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.insightPair>div{padding:15px 16px;background:#f0f5fc;border-radius:10px}
+.insightPair>div+div{background:#e9f7f4}
+.insightPair span,.optSummary span{display:block;font-size:.85rem;color:var(--muted);line-height:1.4}
+.insightPair b,.optSummary strong{display:block;font-size:clamp(1.15rem,1.85vw,1.52rem);letter-spacing:-.7px;margin:4px 0;color:#1e417d}
+.insightPair>div+div b{color:#006f62}
+.insightPair small,.optSummary small{font-size:.8rem}
+.deploss{margin-top:14px;padding-top:19px;border-top:1px solid var(--line);font-size:.91rem}
+.remain{display:flex;height:9px;border-radius:12px;overflow:hidden;background:#8bcac9;margin:16px 0 9px}
+.remain i{display:block;background:#3a62df}
+.deploss .small span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#3a62df}
+.deploss .small span+span:before{background:#8bcac9}
+#dealerFields>.actions{margin:6px 0;gap:5px 14px}
+#dealerdata:not(:empty){border-top:1px solid var(--line);padding-top:8px;margin-top:17px}
+#assumedFields .pair{margin-top:15px}
+.workTitle{font-weight:700;font-size:1.2rem;margin:5px 0;letter-spacing:-.5px}
+.optvehicle{color:var(--muted);font-size:.9rem;line-height:1.5}
+.optSummary{padding:18px 19px;background:linear-gradient(127deg,#102542,#163663);border-radius:13px;gap:13px;margin:12px 0 19px}
+.optSummary strong{color:#fff;font-size:1.66rem}
+.optSummary div+div strong{color:#85eed6}
+.optSummary span,.optSummary small{color:#cfdef2}
+.optTarget{font-weight:600;letter-spacing:-.3px;margin-bottom:3px}
+.optTarget b{font-size:1.25rem;color:var(--blue)}
+.optRows{border-top:1px solid var(--line);margin-top:15px;padding-top:10px}
+.optRows .row{padding:5px 0}
+#recommend details{margin-top:4px}
+.optBottom{display:flex;gap:18px;align-items:center;justify-content:space-between}
+.optBottom button{flex:none}
+.optAdjust{padding:16px;background:#f5f8fc;border-radius:10px;margin:15px 0}
+.optAdjust input[type=range]{width:100%;margin:9px 0;height:26px;accent-color:var(--blue)}
+.optAdjust .check{margin:2px 0 8px}.optAdjust .check:last-child{margin-bottom:0}
+.program{padding:12px 0;font-size:.9rem}.program+.program{border-top:1px solid var(--line)}
+.program b{line-height:1.6}.program .check{align-items:flex-start}
+.brandlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;font-size:.89rem}
+.offerfilters,.catalogtools{display:grid;gap:10px;margin:0 0 19px;grid-template-columns:1.6fr 1fr 1fr 1.1fr}
+.offerfilters input,.offerfilters select,.tools.catalogtools select{width:100%;margin:0;min-width:0}
+.catalogtools{grid-template-columns:2fr 1fr .8fr}
+.adGrid{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}
+.adCard{display:block;padding:16px;border:1px solid var(--line);border-radius:11px;text-align:left;font-weight:400;line-height:1.45}
+.adCard:hover{background:#f6faff;border-color:#90aadc}
+.adCard .twos{color:var(--muted);font-size:.79rem;margin-bottom:8px}
+.adCard b{display:block;font-size:1rem;letter-spacing:-.2px}
+.adPrice{margin-top:14px;color:#25436c;font-size:.85rem}.adPrice strong{color:var(--blue);font-size:1.24rem;letter-spacing:-.6px}
+.noimage{display:grid;justify-items:center;background:#f2f5fa;font-size:.85rem;color:var(--muted);gap:6px;padding:20px 0}
+#matched>.secondary{width:100%}
+@media(min-width:681px){
+ .hero{margin-top:21px;height:clamp(213px,18.2vw,255px)}
+ .metrics{padding:20px 0}
+ .actionstrip .offerlink{display:none}
+}
+@media(max-width:1000px){
+ .head nav{gap:18px;margin-left:15px}.head nav button{font-size:.86rem}
+ .head{gap:10px}
+ #dials{gap:9px}
+ .dialname{font-size:.78rem}
+}
+@media(min-width:681px) and (max-width:830px){.head nav .active,.desktop{display:none!important}.head nav{gap:14px}.head .primary{padding:0 12px}}
+@media(max-width:830px){#insights{order:3}#offer{order:4}#pricing{order:5}#breakdown{order:6}.offerfilters{grid-template-columns:1fr 1fr}.insightPair b{font-size:1.3rem}}
+@media(max-width:680px){
+ .hero{height:clamp(214px,60vw,263px);margin-top:11px}
+ .hero img{height:71%}.hero.other img{height:64%}
+ .actionstrip{margin:12px 0;gap:7px;display:grid;grid-template-columns:1.16fr 1fr 1fr}
+ .actionstrip button{font-size:.78rem;white-space:nowrap;letter-spacing:-.25px;gap:4px;padding:0 5px;min-height:41px}
+ .actionstrip svg{width:15px}
+ .offerlink{color:var(--blue);background:#e7efff;border-radius:9px}
+ #savingsTip{display:none}
+ .metric{padding:11px 12px}
+ .ratebox{width:100%}.ratebox label{width:auto}.ratebox .numberbox{margin-left:auto}
+ .optSummary{padding:15px 13px;gap:7px}.optSummary span,.optSummary small{font-size:.77rem}
+ .optSummary strong{font-size:clamp(1.13rem,5.4vw,1.5rem)}
+ .optBottom p{font-size:.8rem}
+ #dials{gap:9px}
+ .dialname{font-size:clamp(.7rem,3.15vw,.84rem)}
+ .dial .numberbox{padding:0 4px}
+ .dial input{letter-spacing:-.62px}
+ .bump button{min-height:36px}
+ .dialmeta{font-size:.73rem;margin-bottom:14px}
+ .insightPair{gap:8px}.insightPair>div{padding:13px 11px}
+ .insightPair span{font-size:.79rem}.insightPair b{font-size:1.13rem}
+ .catalogtools{grid-template-columns:1fr 1fr;gap:9px}.catalogtools input{grid-column:1/-1}
+ .adGrid{grid-template-columns:1fr;gap:9px}.adCard{padding:13px}
+ .brandlinks{grid-template-columns:1fr 1fr}
+ .offerfilters{gap:8px}.offerfilters select,.offerfilters input{font-size:.93rem}
+ .adCard .adPrice{margin-top:6px}
+ #recommend .actions{gap:7px}#recommend .actions button{padding:0 10px;font-size:.82rem}
+ .scroller th:not(:first-child),.scroller td:not(:first-child){max-width:180px;white-space:normal;min-width:112px}
+ .scroller th:first-child,.scroller td:first-child{max-width:130px;white-space:normal;min-width:93px}
+ th,td{padding:9px 6px}
+}
+@media(max-width:375px){.actionstrip svg{display:none}.actionstrip button{font-size:.77rem}.metric{padding:10px 8px}.bump{gap:3px}#recommend .actions button{padding:0 7px}.insightPair>div{padding:12px 8px}}
+@media print{
+ .actionstrip,.bump,.dialcontrol,#rateTip,.bottom,.mobile{display:none!important}
+ body:has(dialog[open] .worksheet)>:not(dialog){display:none!important}
+ body:has(dialog[open] .worksheet){overflow:visible}
+ #dialog[open]:has(.worksheet){display:block!important;position:static;box-shadow:none;max-height:none;border:0;width:100%;max-width:none;overflow:visible}
+ #dialog::backdrop{background:none;backdrop-filter:none}
+ #dialog .dhead{position:static}
+}
+.offermodes{margin:0 0 14px;max-width:320px}.offermodes button{font-size:.91rem}
+@media(max-width:680px){.offermodes{max-width:100%}}

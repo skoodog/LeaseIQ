@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LeaseDial | Car lease calculator</title>
+<meta name="description" content="Check a car lease quote, compare the total cost and build a counteroffer with published invoice data.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="media/192.png">
+<link rel="apple-touch-icon" href="media/192.png">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="guide.css"><link rel="stylesheet" href="value.css">
+<link rel="preload" href="media/kia-telluride-hybrid.jpg" as="image">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Lease<span>Dial</span></div>
+<nav><button class="active" data-do="top">Dashboard</button><button data-do="offers">Lease offers</button><button data-do="compare">Compare</button><button data-do="saved">Saved deals<span id="count"></span></button></nav>
+<div class="push"></div><button class="g-launch" data-help="open" aria-label="Lease coach and guided tour"><span class="g-face"></span><span><span class="g-long">Lease </span>Coach</span></button><button class="iconbtn desktop" data-do="print" aria-label="Print deal" title="Print deal" data-icon="print"></button>
+<button class="primary" data-do="save" data-icon="bookmark" aria-label="Save deal"><span>Save deal</span></button><button class="iconbtn mobile" aria-label="More options" data-do="menu" data-icon="menu"></button>
+</div></header>
+<div id="mobileprice" class="mobile" hidden></div><main class="wrap">
+<section id="hero" class="hero">
+<img id="photo" src="media/kia-telluride-hybrid.jpg" alt="Representative Kia Telluride Hybrid">
+<div class="vtitle">
+<div id="example"></div><h1 id="name">2027 Kia Telluride Hybrid</h1>
+<p id="trim">AWD X-Line SX 4dr SUV</p>
+<button data-do="vehicle" aria-label="Change vehicle" class="glass" data-icon="car">Change vehicle</button>
+</div>
+<button class="credits" data-do="sources" data-icon="info">Vehicle sources</button>
+</section>
+<div id="metrics" class="metrics" aria-live="polite"></div>
+<div class="actionstrip"><button data-do="audit" class="primary sheetGo" data-icon="receipt">Check worksheet</button><button data-do="goValue" class="secondary valueGo" data-icon="chart">Lease-end value</button><button data-do="optimizer" class="secondary" data-icon="target">Deal optimizer</button><button data-do="goPlan" class="secondary" data-icon="sliders">Strategy</button><button data-do="dealer" class="secondary" data-icon="receipt">Dealer view</button><button data-do="offers" class="offerlink" data-icon="tag">Lease offers</button><button class="textbtn g-start" data-help="start" data-icon="play">Take a tour</button><span id="savingsTip"></span></div><div id="status" role="alert" hidden></div>
+<div class="workspace">
+<div class="column">
+<section id="terms" class="panel">
+<div class="heading"><h2 data-icon="sliders">Lease terms</h2><button class="textbtn" data-do="reset" data-icon="reset">Reset</button></div>
+<div id="dials"></div><div class="ref-box small" id="rateRef"></div><div id="fields"></div><div class="actions"><button data-do="comparable" class="secondary" data-icon="bookmark">Save comparable</button></div><button id="termcompare" class="textbtn" data-do="termsCompare">Compare 24, 36 and 48 months</button>
+</section>
+<section class="panel" id="strategy"></section>
+<section class="panel" id="pricing">
+<div class="heading"><h2 data-icon="tag">Invoice &amp; dealer cost</h2><button class="textbtn" data-do="sources">Sources</button></div>
+<div id="benchmarks"></div>
+<div id="dealerFields"></div>
+</section>
+</div>
+<div class="column">
+<section class="panel" id="analysis">
+<div class="heading chartheading"><h2 id="charttitle">Cost over time</h2><div class="switch" id="chartmode"><button data-mode="cost">Your cost</button><button data-mode="profit">Profit</button><button data-mode="margin">Margin</button></div></div>
+<div class="chartopts"><div id="legend"></div><select id="perspective" aria-label="Whose profit" hidden><option value="dealer">Selling dealer</option><option value="lessor" selected>Lease owner</option><option value="combined">Dealer owns lease</option></select></div>
+<div id="chart" tabindex="0" role="slider" aria-label="Month on chart" aria-valuemin="0"></div>
+<div class="financebar"><div class="ratebox"><label for="rate">Discount rate</label><button id="helpRate" aria-label="How to choose a discount rate" aria-expanded="false" aria-controls="rateTip" data-icon="info"></button><div id="rateTip" role="tooltip" hidden><b>What are future payments worth today?</b><p>Starts at the approximate annual financing rate for a borrowing-cost comparison. You can use the after-tax return you expect on cash instead. Changing the money factor links it again. Compare quotes at the same rate. Use 0% to see the undiscounted total.</p><p id="rateExample"></p><p>This changes present value only. The lender’s money factor determines the rent charge.</p></div><span class="numberbox"><input id="rate" inputmode="decimal" aria-label="Annual discount rate" aria-describedby="rateTip"><span>%</span></span></div><div id="pv"></div></div>
+<div id="rateBinding"></div><div id="chartnote"></div>
+<details class="flat"><summary>Monthly cash flows &amp; method</summary><div id="flows"></div></details>
+</section>
+<section class="panel" id="waterPanel"><div class="heading"><h2 data-icon="chart">Dealer profit waterfall</h2><button class="textbtn" data-do="editCredits">Edit credits</button></div><div id="waterfall"></div></section>
+<section class="panel" id="exit"></section>
+<section class="panel" id="insights"><div class="heading"><h2 data-icon="chart">Deal economics</h2><button data-do="research" class="textbtn">How it works</button></div><div id="insightdata"></div></section>
+<section class="panel" id="offer">
+<div class="heading"><h2 data-icon="target">Build a counteroffer</h2><button class="textbtn" data-do="copy" data-icon="copy">Copy offer</button></div>
+<div class="pair" id="offields"></div><div class="range"><input type="range" id="slider" aria-label="Counteroffer selling price" step="1"><div id="rangeEnds"></div></div>
+<div id="offeroptions"></div><div id="counter"></div><div id="budgetbox"></div>
+</section>
+<section class="panel" id="breakdown"><div class="heading"><h2 data-icon="receipt">Where your money goes</h2><button data-do="print" class="iconbtn" aria-label="Print breakdown" data-icon="print"></button></div><div id="ledger"></div></section>
+</div>
+</div>
+<footer><span>LeaseDial · U.S. estimates in USD</span><button data-do="sources">Sources &amp; assumptions</button><button data-do="credits">Image credits</button></footer>
+</main>
+<div class="mobile bottom"><a href="#terms" data-icon="sliders">Terms</a><a href="#analysis" data-icon="chart">Trends</a><button data-do="optimizer" data-icon="target">Optimize</button><button data-help="open" class="g-tab" data-icon="coach">Coach</button><button data-do="compare" data-icon="compare">Compare</button></div>
+<dialog id="dialog" aria-labelledby="dialogtitle"><div class="dhead"><h2 id="dialogtitle"></h2><button data-help="context" class="g-inapp" aria-label="Help with this screen" data-icon="coach">Help</button><button class="iconbtn" data-do="close" aria-label="Close" data-icon="close"></button></div><div id="dbody"></div></dialog>
+<dialog id="guide" aria-labelledby="g-name"></dialog>
+<aside id="walk" role="region" aria-labelledby="w-title" hidden></aside><div id="g-ring" hidden></div>
+<div id="toast" hidden role="status"></div>
+<noscript>Enable JavaScript to calculate a lease.</noscript>
+</body></html>
