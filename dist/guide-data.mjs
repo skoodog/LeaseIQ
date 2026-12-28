@@ -15,7 +15,7 @@ export const chapters=[
  ['Negotiate and verify',['optimizer','counter','compare','dealer','final']]
 ];
 export const steps=chapters.flatMap(([,topics])=>topics);
-export const shortcuts=['swap','early','loans','residual','taxes','trade','return','budget','saved','breakdown','profits','export','sources'];
+export const shortcuts=['request','negotiate','signCheck','swap','early','loans','residual','taxes','trade','return','budget','saved','breakdown','profits','export','sources'];
 export const scenes=[
  ['prepare','I’m heading to the dealership'],
  ['monthlyPitch','“What payment can you afford?”'],
@@ -55,6 +55,15 @@ export function advice(key,ctx){
  const protection='Keep this estimate private. The dealer’s actual costs can differ.';
  const e=r.econ;
  switch(key){
+ case 'request':return pair('request','Get matching written quotes',
+  'Start with one vehicle, the same term and mileage. Ask several dealers for the same cash due. Copy the text or email and check the VIN, fees and eligibility before you send it.',
+  first,['negotiate','audit']);
+ case 'negotiate':return pair('negotiate','Compare two quick quotes',
+  'Enter both bills and signing totals, or load a saved deal. Confirm tax and first-payment timing. Set your annual driving, add return costs and compare the full cost. Pick a lower payment or less cash due to update the request.',
+  'Could you beat the competing quote without adding cash at signing, changing the term or cutting the mileage?',['request','signCheck','counter']);
+ case 'signCheck':return pair('signCheck','Check the agreement you’re about to sign',
+  'Pin a written offer from a saved deal or the dashboard. Check the same VIN and tax basis. Enter the actual contract figures or confirm each match. Resolve every changed and unchecked line before signing.',
+  'Could we reconcile these changes with the written offer before I sign?',['breakdown','audit']);
  case 'vehicle':return pair('vehicle','Choose the exact vehicle',
   'Use Change vehicle to match the year, model and trim. Check the sticker against the listing. Save your current deal before selecting a different car. You can enter a missing model manually.',
   'Is this exact vehicle in stock? Could you send me the window sticker, VIN and installed options?',['sources','saved']);
@@ -186,8 +195,8 @@ export function advice(key,ctx){
  case 'breakdown':return pair('breakdown','Follow the money',
   ok?`Gross capitalized cost is ${$(r.grossCap)} including financed extras. Subtract ${$(r.totalReduction)} in cash down, rebates and positive trade equity to get ${$(r.cap)} adjusted cost. Each month covers about ${$(r.depreciation)} of depreciation and ${$(r.rent)} of rent${v.taxMode==='monthly'?', plus '+$(r.tax)+' of tax':''}. The forecast through return is ${$(r.allIn)}.`:issue,
   'Could you itemize everything in the gross capitalized cost and show each reduction, the payment calculation and the total due over the lease?',['payment','final']);
- case 'final':return pair('breakdown','Check the contract line by line',
-  ok?`Check ${cash} in cash, ${v.delayed?v.term:v.term-1} remaining payments of ${$(r.payment)} and the residual. The ${$(r.allIn)} forecast includes positive trade equity and estimated return charges, so compare each line to the contract.`:issue,
+ case 'final':return pair('signCheck','Check the contract line by line',
+  ok?`Pin a written offer. Confirm ${cash} in cash, ${v.delayed?v.term:v.term-1} remaining payments of ${$(r.payment)} and the residual. The ${$(r.allIn)} forecast includes positive trade equity and estimated return charges, so compare each line to the contract.`:issue,
   'Before I sign, can we reconcile the cash due, adjusted capitalized cost, residual, rent charge, payment schedule and fees with the written quote?',['return','dealer']);
  case 'export':return pair('export','Keep your own record',
   'Choose Your cost, Profit or Margin first. Expand Monthly cash flows & method and use Export cash flows to download that view as a CSV. Print deal includes private estimates. Use Dealer view for sharing.',

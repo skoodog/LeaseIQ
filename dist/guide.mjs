@@ -2,7 +2,7 @@ import {advice,chapters,steps,scenes,shortcuts,links,simulate} from './guide-dat
 import {intent} from './intents.mjs';
 
 // A selector points at a live control. Screens are opened by the same functions as the app buttons.
-export const screens=['audit','vehicle','offers','incentives','optimizer','compare','dealer','saved','sources'];
+export const screens=['negotiate','signCheck','request','audit','vehicle','offers','incentives','optimizer','compare','dealer','saved','sources'];
 export const targets={
  strategy:['#monthlyImpact'],swap:['#swap'],early:['#longPlan'],loans:['#loanShop'],waterfall:['#waterfall'],resale:['#endSummary'],
  worksheet:['#metrics'],price:['#dial-price','.dial'],signing:['#dial-due','.dial'],factor:['#dial-mf','.dial'],
@@ -12,7 +12,7 @@ export const targets={
  holdback:['[data-key="creditMode"]','details'],depreciation:['.deploss'],counter:['#offields'],budget:['#f-budget','label'],
  profits:['#insightdata'],final:['#ledger'],breakdown:['#ledger'],export:['#analysis details.flat']
 };
-const topics={strategy:'Effective payment',swap:'Rate vs. price',early:'Buyout timing',loans:'Bank vs. dealer',resale:'Lease-end value',audit:'Check worksheet',waterfall:'Profit waterfall',profits:'Dealer profit',price:'Selling price',signing:'Cash at signing',factor:'Money factor',discount:'Discount rate',holdback:'Dealer credits',invoice:'Invoice',budget:'My budget',inventory:'Inventory cost',worksheet:'Quote checklist',chart:'Charts',term:'Terms',fees:'Fees',payment:'Check payment',counter:'Counteroffer',optimizer:'Deal optimizer',prepare:'What to ask',good:'Check my deal',dealer:'Dealer view',compare:'Compare',saved:'Saved deals',monthlyPitch:'Talking price',final:'Final checks',breakdown:'Full cost',vehicle:'Find a car',depreciation:'Depreciation',incentives:'Incentives',return:'Return costs',trade:'Trade equity',residual:'Residual',mileage:'Mileage',offers:'Lease ads',sources:'Sources',taxes:'Taxes',savings:'Find savings',export:'Export'};
+const topics={negotiate:'Quick quotes',request:'Get quotes',signCheck:'At signing',strategy:'Effective payment',swap:'Rate vs. price',early:'Buyout timing',loans:'Bank vs. dealer',resale:'Lease-end value',audit:'Check worksheet',waterfall:'Profit waterfall',profits:'Dealer profit',price:'Selling price',signing:'Cash at signing',factor:'Money factor',discount:'Discount rate',holdback:'Dealer credits',invoice:'Invoice',budget:'My budget',inventory:'Inventory cost',worksheet:'Quote checklist',chart:'Charts',term:'Terms',fees:'Fees',payment:'Check payment',counter:'Counteroffer',optimizer:'Deal optimizer',prepare:'What to ask',good:'Check my deal',dealer:'Dealer view',compare:'Compare',saved:'Saved deals',monthlyPitch:'Talking price',final:'Final checks',breakdown:'Full cost',vehicle:'Find a car',depreciation:'Depreciation',incentives:'Incentives',return:'Return costs',trade:'Trade equity',residual:'Residual',mileage:'Mileage',offers:'Lease ads',sources:'Sources',taxes:'Taxes',savings:'Find savings',export:'Export'};
 const progressKey='leasedial-walk-v1';
 export function mountGuide({context,ico,esc,openScreen}){
  const id=k=>document.getElementById(k),guide=id('guide'),app=id('dialog'),walk=id('walk'),ring=id('g-ring');
@@ -103,6 +103,7 @@ export function mountGuide({context,ico,esc,openScreen}){
  }
  function contextTopic(){
   const name=id('dialogtitle').textContent;
+  if(id('desk'))return ({request:'request',quick:'negotiate',contract:'signCheck'})[id('desk').querySelector('.desk-tabs [aria-pressed=true]')?.dataset.tab]||'negotiate';
   if(id('browseCredits')?.getAttribute('aria-pressed')==='true')return 'incentives';
   if(/check a worksheet/i.test(name))return 'audit';
   if(/effective monthly/i.test(name))return 'strategy';
@@ -187,7 +188,7 @@ export function mountGuide({context,ico,esc,openScreen}){
  function locate(key,i=-1){
   if(guide.open)guide.close();
   // Help opened from the audit should preserve the numbers already entered.
-  const reuse=key==='audit'&&app.open&&!!id('sheet');
+  const reuse=app.open&&((key==='audit'&&!!id('sheet'))||(!!id('desk')&&key===contextTopic()));
   end({dismiss:!reuse});
   const screen=screens.includes(key);
   if(screen&&!reuse)openScreen(key);

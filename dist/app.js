@@ -1,3 +1,4 @@
+import {desk} from './desk.mjs';
 import {drawBridge} from './waterfall.mjs';
 import {linkRate,vsSticker,defaultCar} from './economics.mjs';
 import {mountStrategy,monthlyImpact,cashOffer} from './strategy.mjs';
@@ -146,7 +147,7 @@ function fields(){
  '<p class="note">Fees kept must already appear in the upfront or financed fees. Enter the dealer’s estimated trade margin separately from your trade equity. Unknown amounts start at zero.</p>'+btn('resetCredits','Reset credits to benchmarks','textbtn')+btn('research','Research &amp; assumptions','textbtn'))+
  '<div id="dealerdata"></div>';
  $('rate').value=v.rate;
- $('rateRef').innerHTML=isHybrid(car)?'<b>Hybrid X-Line SX examples</b> · '+link(griffin,'Griffin Kia, PA')+' implies ≈0.00246 and 71% for 36 months, 10,000 mi/yr. '+link(refKia,'Edmunds, NY')+' reported 0.00249 and 68% for 15,000 mi/yr. December 2026 examples only. Verify your local rate and credit tier.'+'<details><summary>How the 10k estimate works</summary><p class="note">Griffin’s ad lists a $55,965 adjusted cost, a $40,346 purchase option and 36 payments of $671 before taxes. Using the purchase option as the residual, the rent works out to $8,537. Divide by 36 and by $96,311 (cost plus residual) for ≈0.002462. The residual is about 71% of that car’s $56,825 MSRP. Only the rate and residual percentage carry over to this example. Neither proves the lender’s base rate.</p>'+(ads.some(a=>a.source===griffin&&isCurrent(a,localDate()))?btn('griffinAd','See the $671 ad','textbtn'):'')+'</details><div class="actions">'+btn('kiaTerms','36 mo · 10k miles','secondary')+btn('kiaMore','36 mo · 15k miles','secondary')+'</div>':'Money factors and residuals are examples. Ask for the lender’s rate on this exact term and mileage.';
+ $('rateRef').innerHTML=isHybrid(car)?'<b>Hybrid X-Line SX examples</b> · '+link(griffin,'Griffin Kia, PA')+' implies ≈0.00246 and 71% for 36 months, 10,000 mi/yr. '+link(refKia,'Edmunds, NY')+' reported 0.00249 and 68% for 15,000 mi/yr. December 2026 examples only. Verify your local rate and credit tier. Presets change your allowance and keep expected driving fixed.'+'<details><summary>How the 10k estimate works</summary><p class="note">Griffin’s ad lists a $55,965 adjusted cost, a $40,346 purchase option and 36 payments of $671 before taxes. Using the purchase option as the residual, the rent works out to $8,537. Divide by 36 and by $96,311 (cost plus residual) for ≈0.002462. The residual is about 71% of that car’s $56,825 MSRP. Only the rate and residual percentage carry over to this example. Neither proves the lender’s base rate.</p>'+(ads.some(a=>a.source===griffin&&isCurrent(a,localDate()))?btn('griffinAd','See the $671 ad','textbtn'):'')+'</details><div class="actions">'+btn('kiaTerms','36 mo · 10k miles','secondary')+btn('kiaMore','36 mo · 15k miles','secondary')+'</div>':'Money factors and residuals are examples. Ask for the lender’s rate on this exact term and mileage.';
  plan=mountStrategy({root:$('strategy'),v,usd,cash,esc,link,btn,row,savePlan:alt=>quickSave(alt,'Rate trade-off'),comparePlan:(alt,name='Rate trade-off')=>compare([{...state,name:'Current deal'},{vehicle:car,v:alt,name}]),copy:copyLine});
 
  settings={target:defaultTarget(),factor:'',budget:'',removePackage:false};
@@ -359,27 +360,40 @@ function save(){
 function savedList(){
  dialog('Saved deals','<p class="small">Stored in this browser. Opening a deal replaces the current draft.</p>'+
  (saved.length?saved.map((a,i)=>'<div class="item"><div><b>'+esc(a.name)+'</b><span>'+esc(fullName(a.vehicle))+' · '+usd(model(a.v).payment)+'/mo</span></div>'+btn('open','Open','textbtn','data-i="'+i+'"')+btn('delete',ico('trash'),'iconbtn','aria-label="Delete deal" data-i="'+i+'"')+'</div>').join(''):'<p class="empty">Save a deal to revisit its terms here.</p>')+
- '<div class="actions">'+btn('save','Save current deal','primary')+btn('compare','Compare')+'</div>');
+ '<div class="actions">'+btn('save','Save current deal','primary')+btn('compare','Compare')+btn('signCheck','Check the contract','textbtn')+'</div>');
 }
 function comparePick(){
  const base=current.valid?[{...state,name:'Current deal'}]:[];
  const offer=current.valid&&model(currentOffer).valid?[{...state,v:currentOffer,name:'Counteroffer'}]:[];
  const opts=[...base,...saved,...offer];
- dialog('Compare deals','<p class="small">Select two to four scenarios. The counteroffer uses the price and package choices in the negotiation panel.</p>'+
+ dialog('Compare deals','<div class="actions desk-shortcuts">'+btn('negotiate','Compare quick quotes')+btn('signCheck','Check the contract','textbtn')+'</div><p class="small">Select two to four scenarios. The counteroffer uses the price and package choices in the negotiation panel.</p>'+
  opts.map((a,i)=>'<label class="item"><input type="checkbox" name="cbox" value="'+i+'" '+(i<2?'checked':'')+'><div><b>'+esc(a.name)+'</b><span>'+esc(fullName(a.vehicle))+' · '+a.v.term+' mo</span></div><b>'+usd(model(a.v).payment)+'</b></label>').join('')+'<div class="actions"><button class="primary" id="go">Compare selected</button>'+btn('close','Cancel')+'</div><p class="note" id="compareError"></p>');
  $('go').onclick=()=>{const picks=$$('[name=cbox]:checked').map(box=>opts[+box.value]);if(picks.length<2||picks.length>4){$('compareError').textContent='Choose two to four deals.';return}compare(picks)};
 }
 function compare(picks,terms=false){
  const commonRate=Number.isFinite(+v.rate)&&v.rate!==''&&v.rate>=0&&v.rate<=1000?+v.rate:+picks[0].v.rate;
- const data=picks.map(a=>{const v={...a.v,rate:commonRate};return {a,v,r:model(v)}});
+ const data=picks.map(a=>{
+  const v={...a.v,rate:commonRate};
+  if(terms)v.quote='';
+  return {a,v,r:model(v)};
+ });
  if(data.some(t=>!t.r.valid))return dialog('Side-by-side comparison','<p class="note">Open the saved estimates and check their lease inputs before comparing them.</p>');
+ const mismatches=data.filter(({r})=>r.quoteMismatch||r.invalidQuote);
+ const caution=mismatches.length?'<div class="caution"><b>Check the dealer payment</b><br>'+
+  mismatches.map(({a,r})=>esc(a.name)+' · '+(r.invalidQuote?'Check the amount entered':usd(r.quotedPayment)+' quoted')+', '+usd(r.payment)+' calculated.').join('<br>')+
+  '<br>Totals use calculated payments. Check tax, fees and add-ons on the worksheet before choosing.</div>':'';
  const line=(label,get,fmt=usd,best=false)=>{
   const vals=data.map(({r,v,a})=>get(r,v,a));
-  return '<tr><td>'+label+'</td>'+vals.map(s=>'<td class="'+(best&&s===Math.min(...vals)&&s<Math.max(...vals)?'low':'')+'">'+(s==null?dash:fmt(s))+'</td>').join('')+'</tr>'
+  return '<tr><td>'+label+'</td>'+vals.map(s=>'<td class="'+(best&&!mismatches.length&&s===Math.min(...vals)&&s<Math.max(...vals)?'low':'')+'">'+(s==null?dash:fmt(s))+'</td>').join('')+'</tr>'
  };
  const same=new Set(data.map(({v})=>[v.term,v.taxMode,v.taxMode==='monthly'?v.taxRate:v.taxMode==='upfront'?v.upfrontTax:0,v.miles,v.rate,v.driving].join('-'))).size===1;
- dialog('Side-by-side comparison',(terms?'<p class="small">Illustration only. These examples hold the residual percentage and money factor fixed. Get a separate lender quote for each term. Cash due adjusts only if outside the permitted range.</p>':'')+'<div class="'+(same?'small':'caution')+'">'+(same?'Compare the complete cost, including cash at signing and trade equity.':'These scenarios use different terms, mileage or taxes. Check those differences before choosing.')+'</div><p class="small">All present values use the same '+num(commonRate)+'% annual discount rate from the dashboard. Saved rates are unchanged.</p><div class="scroller" style="max-height:59svh"><table><thead><tr><th>Terms</th>'+data.map(({a})=>'<th>'+esc(a.name)+'</th>').join('')+'</tr></thead><tbody>'+
- line('Vehicle',(r,v,a)=>fullName(a.vehicle),esc)+line('Trim',(r,v,a)=>a.vehicle.trim,esc)+line('Term',(r,v)=>v.term,m=>m+' mo')+line('Miles per year',(r,v)=>v.miles,num)+line('Selling price',(r,v)=>v.price)+line('Vs. MSRP',(r,v)=>sticker(v.price,v.msrp),esc)+line('PV equivalent / mo',(r,v)=>monthlyImpact(v,r).equivalent,usd,same)+line('Cash due',(r,v)=>v.due)+line('Extra signing cash / mo · PV',(r,v)=>monthlyImpact(v,r).signingPer)+line('Monthly payment',r=>r.payment,usd,same)+line('Effective / mo',r=>r.perMonth,usd,same)+line('Through return',r=>r.allIn,usd,same)+line('Cost today',r=>r.customer.npv,usd,same)+line('Common discount rate',(r,v)=>v.rate,pct)+line('Money factor',(r,v)=>v.mf,a=>(+a).toFixed(5))+line('Taxes',(r,v)=>v.taxMode==='none'?'Excluded':v.taxMode==='monthly'?v.taxRate+'% monthly':usd(v.upfrontTax)+' upfront',esc)+line('Trade equity',(r,v)=>v.trade)+line('Rebates',(r,v)=>v.rebates)+line('Package',(r,v)=>v.maintenance)+line('Extra at return',r=>r.end)+line('Residual',r=>r.residual)+line('Projected value',(r,v)=>v.market)+line('Value retained',(r,v)=>v.market/v.msrp*100,pct)+line('Owner net resale',(r,v)=>exitValue(v,r)?.ownerNet)+line('Net vs. residual',r=>r.marketDelta)+line('Buy & sell net¹',(r,v)=>exitValue(v,r)?.net)+line('Dealer gross',r=>r.known?r.frontGross:null)+line('Vehicle margin',r=>r.known?r.frontMargin:null,pct)+line('Monthly financing',r=>r.known?r.econ.perMonth:null)+line('Inventory to date',r=>r.known?r.econ.carry:null)+line('Before credits',r=>r.known?r.econ.preProfit:null)+line('Dealer credits',r=>r.known?r.econ.credits:null)+line('Effective dealer cost',r=>r.known?r.econ.effective:null)+line('After credits',r=>r.known?r.econ.net:null)+line('Estimated loss / mo',r=>r.depreciationEstimate.month)+line('Dealer NPV',r=>r.known?r.dealer.npv:null)+line('Owner NPV',r=>r.lessor.npv)+
+ dialog('Side-by-side comparison',caution+(terms?'<p class="small">Illustration only. These examples hold the residual percentage and money factor fixed. Get a separate lender quote for each term. Cash due adjusts only if outside the permitted range.</p>':'')+'<div class="'+(same?'small':'caution')+'">'+(same?'Compare the complete cost, including cash at signing and trade equity.':'These scenarios use different terms, mileage or taxes. Check those differences before choosing.')+'</div><p class="small">We discount each bill on its due date at '+num(commonRate)+'% annually. Monthly PV uses equal payments starting at signing for every offer. Saved rates are unchanged.</p><div class="scroller" style="max-height:59svh"><table><thead><tr><th>Terms</th>'+data.map(({a})=>'<th>'+esc(a.name)+'</th>').join('')+'</tr></thead><tbody>'+
+ line('Vehicle',(r,v,a)=>fullName(a.vehicle),esc)+line('Trim',(r,v,a)=>a.vehicle.trim,esc)+line('Term',(r,v)=>v.term,m=>m+' mo')+line('Miles per year',(r,v)=>v.miles,num)+line('Selling price',(r,v)=>v.price)+line('Vs. MSRP',(r,v)=>sticker(v.price,v.msrp),esc)+
+ line('First payment',(r,v)=>v.delayed?'Month 1':'At signing',esc)+
+ line('Cash due',(r,v)=>v.due)+line('Extra signing cash / mo · PV',(r,v)=>monthlyImpact(v,r).startSigningPer)+
+ (data.some(({r})=>r.quotedPayment!=null)?line('Dealer quote / mo',r=>r.quotedPayment):'')+
+ line('Calculated payment',r=>r.payment,usd,same)+line('Effective / mo',r=>r.perMonth,usd,same)+
+ line('PV equivalent / mo',(r,v)=>monthlyImpact(v,r).startEquivalent,usd,same)+line('Through return',r=>r.allIn,usd,same)+line('Cost today',r=>r.customer.npv,usd,same)+line('Common discount rate',(r,v)=>v.rate,pct)+line('Money factor',(r,v)=>v.mf,a=>(+a).toFixed(5))+line('Taxes',(r,v)=>v.taxMode==='none'?'Excluded':v.taxMode==='monthly'?v.taxRate+'% monthly':usd(v.upfrontTax)+' upfront',esc)+line('Trade equity',(r,v)=>v.trade)+line('Rebates',(r,v)=>v.rebates)+line('Package',(r,v)=>v.maintenance)+line('Extra at return',r=>r.end)+line('Residual',r=>r.residual)+line('Projected value',(r,v)=>v.market)+line('Value retained',(r,v)=>v.market/v.msrp*100,pct)+line('Owner net resale',(r,v)=>exitValue(v,r)?.ownerNet)+line('Net vs. residual',r=>r.marketDelta)+line('Buy & sell net¹',(r,v)=>exitValue(v,r)?.net)+line('Dealer gross',r=>r.known?r.frontGross:null)+line('Vehicle margin',r=>r.known?r.frontMargin:null,pct)+line('Monthly financing',r=>r.known?r.econ.perMonth:null)+line('Inventory to date',r=>r.known?r.econ.carry:null)+line('Before credits',r=>r.known?r.econ.preProfit:null)+line('Dealer credits',r=>r.known?r.econ.credits:null)+line('Effective dealer cost',r=>r.known?r.econ.effective:null)+line('After credits',r=>r.known?r.econ.net:null)+line('Estimated loss / mo',r=>r.depreciationEstimate.month)+line('Dealer NPV',r=>r.known?r.dealer.npv:null)+line('Owner NPV',r=>r.lessor.npv)+
  '</tbody></table></div><p class="small">¹ Uses resale and residual as proxies unless you enter a bid and purchase price. Blank costs count as zero. No purchase option is shown as a dash.</p><div class="actions">'+btn('compare','Choose deals')+btn('close','Done','primary')+'</div>',true)
 }
 function parseAmount(text){
@@ -442,17 +456,22 @@ function audit(){
 function kiaRates(high){
  const m=high?15000:10000;
  linkRate(v,high ? .00249 : .00246);
- Object.assign(v,{term:36,res:high?68:71,miles:m,driving:m});
- for(const k of ['mf','res','miles','driving'])setfield(k,v[k]);
+ Object.assign(v,{term:36,res:high?68:71,miles:m});
+ for(const k of ['mf','res','miles'])setfield(k,v[k]);
  document.querySelector('[data-key="term"]').value=36;
  $('rate').value=v.rate;update();
+ toast('Expected driving unchanged at '+num(v.driving)+' mi/yr'+(current.valid&&current.excess?' · '+usd(current.overage)+' estimated excess mileage':''));
 }
 function changeInputs(changes){
  for(const [k,z] of Object.entries(changes)){v[k]=z;setfield(k,z)}
  if(changes.creditMode)document.querySelector('[data-key="creditMode"]').value=v.creditMode;
  state.isExample=false;update()
 }
+function negotiate(tab){
+ desk({state,saved,esc,ico,persist,read:storeGet,copy:copyLine,dialog},tab);
+}
 const actions={
+ negotiate:()=>negotiate('quick'),request:()=>negotiate('request'),signCheck:()=>negotiate('contract'),
  griffinAd:()=>offerDetails(ads.findIndex(a=>a.source===griffin)),
  showDefault:()=>loadState(seed(flagship)),kiaTerms:()=>kiaRates(false),kiaMore:()=>kiaRates(true),
  syncRate:()=>{linkRate(v);$('rate').value=v.rate;update()},
@@ -489,7 +508,7 @@ const actions={
 
  termsCompare:()=>{if(!current.valid)return;compare([24,36,48].map(term=>{let a={...v,term};if(a.estimatedMarket)a.market=depreciation(a).end;let r=model(a);if(!r.valid&&r.minimumDue!=null){a.due=Math.min(Math.max(+a.due,r.minimumDue),r.maximumDue);r=model(a)}return {...state,name:term+' months',v:a}}).filter(a=>model(a.v).valid),true)},
  top:()=>window.scrollTo(0,0),print:()=>{close();window.print()},close,vehicle:()=>{searchQ='';filterMake='';vehiclePicker()},
- menu:()=>dialog('LeaseDial',Object.entries({goPlan:'Payment strategy',goWater:'Dealer profit waterfall',showDefault:'Default · Telluride Hybrid X-Line SX',audit:'Check worksheet',goValue:'Lease-end value',offers:'Lease offers',optimizer:'Deal optimizer',dealer:'Dealer view',showNegotiation:'Manual counteroffer',saved:'Saved deals',compare:'Compare deals',vehicle:'Change vehicle',sources:'Sources & assumptions',print:'Print deal'}).map(([k,t])=>btn(k,t,'block')).join('')),
+ menu:()=>dialog('LeaseDial',Object.entries({request:'Request a written quote',negotiate:'Compare quick quotes',signCheck:'Check the contract',goPlan:'Payment strategy',goWater:'Dealer profit waterfall',showDefault:'Default · Telluride Hybrid X-Line SX',audit:'Check worksheet',goValue:'Lease-end value',offers:'Lease offers',optimizer:'Deal optimizer',dealer:'Dealer view',showNegotiation:'Manual counteroffer',saved:'Saved deals',compare:'Compare deals',vehicle:'Change vehicle',sources:'Sources & assumptions',print:'Print deal'}).map(([k,t])=>btn(k,t,'block')).join('')),
  save,saved:savedList,compare:comparePick,custom,nhtsa,sources,credits,csv:exportCSV,
  trims:b=>showTrims(+b.dataset.i),choose:b=>loadState(seed(catalog[+b.dataset.i].trims[+b.dataset.j])),
  open:b=>loadState(structuredClone(saved[+b.dataset.i])),
@@ -523,6 +542,7 @@ mountGuide({
   opt:$('dialog').open&&$('recommend')&&$('dialogtitle').textContent==='Deal optimizer'?best:null}),
  openScreen(k){
   if(k==='audit')audit();
+  else if(['negotiate','signCheck','request'].includes(k))actions[k]();
   else if(k==='incentives'){offerPicker();$('browseCredits').click()}
   else if(k==='compare')comparePick();
   else if(k==='saved')savedList();
@@ -705,14 +725,21 @@ function offerDetails(i){
  adTerms(a)+'<div class="actions">'+(current.valid?btn('useAd','Compare with my quote','primary',extra):'')+(idx>=0?btn('adModel','View priced trims','secondary','data-i="'+idx+'"'):'')+'</div><p class="note">'+brandLink(a.make)+'</p><p class="small">Catalog examples use illustrative terms. A payment ad alone does not reveal the lender’s residual, rate or negotiated vehicle price.</p>');
 }
 function compareAd(i){
- const a=ads[i],monthly=adCost(a),payment=v.quote===''?current.payment:+v.quote,q=round((+v.due+payment*(v.term-1+Number(v.delayed)))/v.term);
+ const a=ads[i],monthly=adCost(a),payment=current.quotedPayment??current.payment;
+ if(current.invalidQuote||(!v.delayed&&payment>+v.due))return dialog('Check the quoted payment','<p class="caution">'+
+  (current.invalidQuote?'Enter a valid monthly payment or clear the dealer quote to compare against the calculated amount.':'Cash due at signing must cover the quoted first payment. Verify cash due or choose a first payment in month 1.')+
+  '</p>'+btn('close','Review lease terms','primary'));
+ const q=round((+v.due+payment*(v.term-1+Number(v.delayed)))/v.term);
  const adPV=cashOffer({term:a.term,due:a.due,payment:a.monthly,delayed:a.includesFirst===false},v.rate);
  const quotePV=cashOffer({term:v.term,due:v.due,payment,delayed:v.delayed},v.rate);
  const line=(t,l,r)=>'<tr><td>'+t+'</td><td>'+l+'</td><td>'+r+'</td></tr>';
- dialog('Advertised vs. quoted',adName(a)+'<div class="scroller"><table><thead><tr><th>Cash outlay</th><th>Ad</th><th>My quote</th></tr></thead><tbody>'+
- line('Term',a.term+' mo',v.term+' mo')+line('Miles / year',a.miles?num(a.miles):dash,num(v.miles))+line('Due',usd(a.due),usd(v.due))+line('Payment',usd(a.monthly),usd(payment))+line('Effective / mo',usd(monthly),usd(q))+
- line('PV equivalent / mo',usd(adPV.equivalent),usd(quotePV.equivalent))+line('Total in today’s dollars',usd(adPV.pv),usd(quotePV.pv))+
- '</tbody></table></div><p class="insight">The ad '+(monthly===q?'matches your monthly cash cost':('is '+usd(Math.abs(monthly-q))+(monthly<q?' lower':' higher')+' per month'))+' compared with the '+(v.quote===''?'calculated payment':'entered quote')+' for your '+esc(fullName(car))+'.</p><p class="note">Both cash schedules use a '+num(v.rate)+'% annual discount rate. Includes cash due and the remaining payments only. Trade equity and return charges are excluded. Check that vehicle, term, mileage, tax and fees match before comparing.</p>'+adTerms(a)+'<div class="actions">'+btn('programDetails','View terms','secondary','data-i="'+i+'"')+btn('backAds','More offers','primary')+'</div>');
+ const caution=current.quoteMismatch?'<p class="caution">This ad comparison uses the dealer’s '+usd(payment)+' payment. Your calculated payment is '+usd(current.payment)+'. Check the worksheet for differences in tax, fees and add-ons.</p>':'';
+ dialog('Advertised vs. quoted',adName(a)+caution+'<div class="scroller"><table><thead><tr><th>Cash outlay</th><th>Ad</th><th>My quote</th></tr></thead><tbody>'+
+ line('Term',a.term+' mo',v.term+' mo')+line('Miles / year',a.miles?num(a.miles):dash,num(v.miles))+
+ line('First payment',a.includesFirst===false?'Month 1':'At signing',v.delayed?'Month 1':'At signing')+
+ line('Due',usd(a.due),usd(v.due))+line('Payment',usd(a.monthly),usd(payment))+line('Effective / mo',usd(monthly),usd(q))+
+ line('PV equivalent / mo',usd(adPV.startEquivalent),usd(quotePV.startEquivalent))+line('Total in today’s dollars',usd(adPV.pv),usd(quotePV.pv))+
+ '</tbody></table></div><p class="insight">The ad '+(monthly===q?'matches your monthly cash cost':('is '+usd(Math.abs(monthly-q))+(monthly<q?' lower':' higher')+' per month'))+' compared with the '+(current.quotedPayment==null?'calculated payment':'entered quote')+' for your '+esc(fullName(car))+'.</p><p class="note">We discount each bill on its due date at '+num(v.rate)+'% annually. Monthly PV uses equal payments starting at signing for both offers. Only cash due and remaining payments are included. Check vehicle, term, mileage, taxes, trade equity and fees before comparing.</p>'+adTerms(a)+'<div class="actions">'+btn('programDetails','View terms','secondary','data-i="'+i+'"')+btn('backAds','More offers','primary')+'</div>');
 }
 
 function optimizerDialog(){
@@ -729,7 +756,10 @@ function optimizerDialog(){
   (a.included||a.appliesTo==='due'?'<p class="small">For reference only. Excluded from the calculation.</p>':v.creditUsed?'<p class="good">'+esc(v.creditUsed.name)+' is already in the quoted rebate. Overwrite customer rebates to test a different credit.</p>':tick('qualify'+i,'I confirmed eligibility for my trim and ZIP, compatibility with this rate and that this credit is additional.',!!p['qualify'+i]))+'</div>'
  }).join('');
  const alt=[1,2].map(j=>'<h3>Alternative '+j+'</h3>'+pair('<label>Total customer rebates ($)<input inputmode="decimal" type="text" placeholder="0" id="optCash'+j+'" value="'+esc(p['cash'+j])+'"></label><label>Money factor<input type="text" inputmode="decimal" placeholder="0.00200" id="optMf'+j+'" value="'+esc(p['mf'+j])+'"></label>')).join('');
- dialog('Deal optimizer','<div class="optvehicle">'+esc(fullName(car)+' · '+car.trim)+'</div><div id="recommend" aria-live="polite"></div>'+
+ const caution=current.quoteMismatch||current.invalidQuote?'<div class="caution">'+
+  (current.invalidQuote?'Check the dealer payment you entered.':'The dealer quoted '+usd(current.quotedPayment)+'/mo.')+
+  ' Savings use the calculated '+usd(current.payment)+'/mo. Verify taxes, fees and add-ons before negotiating. '+btn('audit','Check worksheet','textbtn')+'</div>':'';
+ dialog('Deal optimizer','<div class="optvehicle">'+esc(fullName(car)+' · '+car.trim)+'</div>'+caution+'<div id="recommend" aria-live="polite"></div>'+
  '<div class="optAdjust"><div class="twos"><label for="optCushion">Dealer profit above cost</label><b id="cushionValue"></b></div><input type="range" min="0" max="4000" step="50" value="'+p.cushion+'" id="optCushion">'+
  tick('optBefore','Set the floor before dealer credits',p.noCredits)+(+v.maintenance?tick('optRemove','Also test removing the '+cash(v.maintenance)+' package',p.allowRemoval):'')+'</div>'+
  '<h3>Available incentives</h3>'+(terms||'<p class="note">No additional lease rebate verified for this model in the snapshot. Check your ZIP and request the lender’s rate and rebate options.</p>')+

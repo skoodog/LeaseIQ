@@ -34,7 +34,13 @@ New examples use a 2027 Kia Telluride Hybrid AWD X-Line SX. Match a worksheet lo
 
 Explore the dealer waterfall and edit inventory, credits, retained fees and trade assumptions. Brand retention curves and optional bids keep a lessor’s sale distinct from a shopper’s purchase and resale. The buyout comparison accounts for the outstanding loan at a common holding period. The separate bank and dealer comparison solves for the financing discount required. These calculations do not assume access to a refinance. Lease Coach now has 27 tour stops and 12 dealer conversations.
 
-## Phase 6 — Live pricing, imagery and lease programs
+## Phase 6 — Use the numbers at the dealership
+
+The Negotiate button opens three tools. Get quotes prepares a text or email for each dealer without revealing private budget or profit data. Compare checks quoted installments, total signing cash, term, miles, trade, timing, taxes, deposits and return costs. It uses the same annual discount rate for both quotes and can solve for either a smaller monthly payment or less signing cash. It withholds a recommendation for mixed tax bases, expired imported rebates, unmatched terms or uncovered mileage with an unknown rate. At signing stores an independent reference on this browser and checks up to 16 contract terms against it. Blank fields remain unchecked.
+
+Future work should make it possible to attach a quote document locally, review extracted terms against the original and move a deal between devices with user-controlled export. A partial quote cannot reconstruct every field on a signed lease.
+
+## Phase 7 — Live pricing, imagery and lease programs
 
 1. Contract for U.S. trim-level pricing with redistribution and caching rights. Check CarAPI coverage, invoice definitions, destination treatment and update cadence against at least one published source for each make. Keep vendor credentials on a server. Match year, region, body, powertrain, drivetrain and trim. Show a selection if more than one configuration matches.
 2. Obtain licensed exterior-image coverage for missing trims. Evaluate IMAGIN.studio and manufacturer feeds for the selected market. Honor each license on image delivery, caching and credits. Keep sourced photos as fallbacks and label representative views.
@@ -44,4 +50,4 @@ Explore the dealer waterfall and edit inventory, credits, retained fees and trad
 
 ## Checks
 
-Run node tests/lease-test.mjs, node tests/consumer-test.mjs, node tests/optimizer-test.mjs, node tests/programs-test.mjs, node tests/intents-test.mjs, node tests/coach-test.mjs, node tests/value-test.mjs and node tests/worksheet-parser-test.mjs at the repository root. The suite covers published payment arithmetic, randomized signing reconciliations, cash-flow identities, vehicle coverage, zero discount rate, owner risk, payment limits and deferred payments. The static deploy directory is dist.
+Run `for t in tests/*.mjs; do node "$t" || exit 1; done` at the repository root. The suite covers published payment arithmetic, randomized signing reconciliations, cash-flow identities, vehicle coverage, zero discount rate, owner risk, payment limits and deferred payments. The static deploy directory is dist.

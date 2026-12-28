@@ -8,6 +8,9 @@ function normalize(input) {
 }
 
 const rules = [
+  ['negotiate', /\b(?:quick (?:quot|offer|compar)|compare (?:two|2|dealer) (?:quotes|offers)|negotiat(?:e|ion) (?:a lease|desk|tool)|payment ceiling|which payment is better)/],
+  ['request', /\b(?:get quotes|request (?:a |an )?(?:written |lease )?(?:quote|offer)|message (?:a |the )?dealer|email (?:the )?dealers?|quote request)\b/],
+  ['signCheck', /\b(?:pin (?:a |my |the )?(?:deal|offer|quote)|signing (?:check|day)|contract (?:changed|check)|changed (?:the |my )?(?:contract|terms))\b/],
   ['tour', /\b(?:tours?|walk ?through|guided (?:guide|demo|visit)|walk (?:us|me) (?:through|thru)|show (?:me|us) around|take (?:me|us) around|guide (?:me|us) through|step by step|how does (?:this app|lease ?(?:dial|iq)) work)\b/],
   ['map', /\b(?:site ?map|map|contents|all (?:topics|sections|screens|features|tools)|topic (?:list|index)|menu|navigation|what can (?:you|i) (?:help|ask|do|show|answer)|what (?:topics|features|parts of the app)|what can this (?:app|site) do|what do you (?:cover|know))\b/],
 

@@ -4,18 +4,22 @@ import {exitValue} from './end-value.mjs';
 const df=(rate,t)=>(1+rate/100)**(-t/12);
 // Compare scheduled cash alone when the ad does not disclose trade or return costs.
 export function cashOffer({term,due,payment,delayed=false},rate){
- let weight=0;
- for(let j=0;j<term;j++)weight+=df(rate,j+Number(delayed));
+ // Rank offers on a common month-start basis. Discount actual cash flows
+ // on their own dates and preserve each offer's schedule for the dashboard.
+ let startWeight=0;
+ for(let j=0;j<term;j++)startWeight+=df(rate,j);
+ const weight=delayed?startWeight-1+df(rate,term):startWeight;
  const extra=+due-(delayed?0:payment);
  const pv=extra+payment*weight;
- return {pv,equivalent:pv/weight,extra,weight};
+ return {pv,equivalent:pv/weight,extra,weight,startWeight,startEquivalent:pv/startWeight};
 }
 export function monthlyImpact(v,r){
  const months=+v.term;
- const {weight,extra}=cashOffer({term:months,due:v.due,payment:r.payment,delayed:!!v.delayed},v.rate);
+ const {weight,startWeight,extra}=cashOffer({term:months,due:v.due,payment:r.payment,delayed:!!v.delayed},v.rate);
  const signing=round(extra),trade=Math.max(+v.trade,0);
  return {signing,weight,trade,signingPer:signing/weight,tradePer:trade/weight,
-  endPer:r.end*df(v.rate,months)/weight,equivalent:r.customer.npv/weight};
+  endPer:r.end*df(v.rate,months)/weight,equivalent:r.customer.npv/weight,
+  startSigningPer:signing/startWeight,startEquivalent:r.customer.npv/startWeight};
 }
 export function noCashDown(v,r){
  if(!r.valid||!r.down)return null;

@@ -38,10 +38,17 @@ export function model(v){
    cum=round(cum+cash);pv+=factor*cash;
    return {month,cash,cumulative:cum,pv:factor*cash,npv:pv};
  });
- return {...r,allIn,overage,excess,end,perMonth:allIn/v.term,customer:{rows,npv:pv,profit:allIn}};
+ // The dealer's bill is a separate observation. It must never alter the
+ // model's payment schedule or become a quote for a hypothetical offer.
+ const hasQuote=v.quote!=null&&String(v.quote).trim()!=='';
+ const invalidQuote=hasQuote&&(!Number.isFinite(+v.quote)||+v.quote<0||+v.quote>1e9);
+ const quotedPayment=hasQuote&&!invalidQuote?round(+v.quote):null;
+ const quoteMismatch=quotedPayment!==null&&Math.abs(round(quotedPayment-r.payment))>=.02;
+ return {...r,allIn,overage,excess,end,perMonth:allIn/v.term,customer:{rows,npv:pv,profit:allIn},
+  quotedPayment,quoteMismatch,invalidQuote};
 }
 export function counter(v,settings){
- const next={...v,price:settings.target,mf:settings.factor===''?v.mf:settings.factor,
+ const next={...v,quote:'',price:settings.target,mf:settings.factor===''?v.mf:settings.factor,
  ...(settings.removePackage?{maintenance:0,serviceCost:0}:{})};
  return +next.mf!==+v.mf?linkRate(next):next;
 }
